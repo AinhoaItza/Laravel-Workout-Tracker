@@ -7,17 +7,17 @@ use App\Models\Workout;
 
 
 /**
- * 1. compact():Php funtion that converts variable names into an associative array to pass to a view.
+ * 1. compact():PHP function that converts variable names into an associative array to pass to a view.
  * 2. Route Model Binding: Laravel automatically injects the model based on the route parameter. if the model is not found, it returns a 404 error.
- */
+ * */
 
 class WorkoutController extends Controller
 {
-    //Display a list of workouts, with opcional search and pagination
+    //Display a list of workouts, with optional search and pagination
     public function index(Request $request)
     {
         
-        $search = $request->input('search'); //optiene el search query and page from url
+        $search = $request->input('search'); //get el search query and page from url
         $perPage = 6; //How many items per page
         $query = Workout::query();  //build the query
 

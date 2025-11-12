@@ -74,7 +74,7 @@
         </div>
 
         <div>
-            <button type="submit" class="btn-grupo">Save the workout</button>
+            <button type="submit" class="btn-group">Save the workout</button>
             <a href="{{ route('workouts.index') }}" class="btn-cancel">Cancel</a>
         </div>
     </form>
