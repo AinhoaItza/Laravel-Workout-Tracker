@@ -288,7 +288,7 @@ Documentation followed: [Validation](https://laravel.com/docs/11.x/validation)
     Workout::create($validated); //Mass assignment with validated date
 ```
 
-### Conclusion
+## Conclusion
 
 This workout tracker demonstrates core Laravel practices, including MVC structure, Eloquent ORM, Blade templating, RESTful routes, server-side validation, search functionality, and pagination. The application allows users to efficiently record and manage workouts, supporting filtering by type, difficulty, or title.
 
