@@ -39,6 +39,16 @@ nav a:hover {
     color: white;
 }
 
+/* Footer - Dark blue */
+footer {
+    text-align: center;
+    margin-top: 0px;
+    padding: 20px;
+    padding-bottom: 0;
+    font-size: 0.9em;
+    color: #555;
+}
+
 /* Main content container - Light blue background */
 main {
     background-color: #e3f2fd;

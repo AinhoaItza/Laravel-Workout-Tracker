@@ -435,6 +435,184 @@ class WorkoutSeeder extends Seeder
             'notes' => 'Deep stretch for hamstrings and lower back.',
         ]);
 
-        
+        Workout::create([
+            'title' => 'Heel-to-Toe Walk',
+            'type' => 'balance',
+            'duration' => 20,
+            'calories' => 90,
+            'difficulty' => 'intermediate',
+            'date' => '2025-11-30',
+            'notes' => 'Improved balance and coordination.',
+        ]);
+
+        Workout::create([
+            'title' => 'Elliptical Trainer',
+            'type' => 'cardio',
+            'duration' => 45,
+            'calories' => 400,
+            'difficulty' => 'advanced',
+            'date' => '2025-12-01',
+            'notes' => 'Low-impact cardio workout.',
+        ]);
+
+        Workout::create([
+            'title' => 'Bulgarian Split Squats',
+            'type' => 'strength',
+            'duration' => 40,
+            'calories' => 350,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-02',
+            'notes' => 'Focused on unilateral leg strength.',
+        ]);
+
+        Workout::create([
+            'title' => 'Hip Flexor Stretch',
+            'type' => 'flexibility',
+            'duration' => 20,
+            'calories' => 70,
+            'difficulty' => 'beginner',
+            'date' => '2025-12-03',
+            'notes' => 'Relieved tightness in hip flexors.',
+        ]); 
+
+        Workout::create([
+            'title' => 'Tightrope Walk',
+            'type' => 'balance',
+            'duration' => 25,
+            'calories' => 120,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-04',
+            'notes' => 'Challenging balance exercise.',
+        ]);
+
+        Workout::create([
+            'title' => 'Jump Rope Session',
+            'type' => 'cardio',
+            'duration' => 30,
+            'calories' => 350,
+            'difficulty' => 'advanced',
+            'date' => '2025-12-05',
+            'notes' => 'High-intensity cardio workout.',
+        ]);
+
+        Workout::create([
+            'title' => 'Pull-Up Training',
+            'type' => 'strength',
+            'duration' => 35,
+            'calories' => 300,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-06',
+            'notes' => 'Focused on upper body strength.',
+        ]); 
+
+        Workout::create([
+            'title' => 'Cat-Cow Stretch',
+            'type' => 'flexibility',
+            'duration' => 15,
+            'calories' => 60,
+            'difficulty' => 'beginner',
+            'date' => '2025-12-07',
+            'notes' => 'Gentle stretch for spine mobility.',
+        ]); 
+
+        Workout::create([
+            'title' => 'Yoga Tree Pose',
+            'type' => 'balance',
+            'duration' => 20,
+            'calories' => 80,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-08',
+            'notes' => 'Improved focus and stability.',
+        ]);
+
+        Workout::create([
+            'title' => 'Treadmill Incline Walk',
+            'type' => 'cardio',
+            'duration' => 40,
+            'calories' => 380,
+            'difficulty' => 'advanced',
+            'date' => '2025-12-09',
+            'notes' => 'Challenging uphill walk.',
+        ]);
+
+        Workout::create([
+            'title' => 'Overhead Press',
+            'type' => 'strength',
+            'duration' => 30,
+            'calories' => 270,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-10',
+            'notes' => 'Focused on shoulder strength.',
+        ]);
+
+        Workout::create([
+            'title' => 'Seated Spinal Twist',
+            'type' => 'flexibility',
+            'duration' => 15,
+            'calories' => 50,
+            'difficulty' => 'beginner',
+            'date' => '2025-12-11',
+            'notes' => 'Improved spinal mobility.',
+        ]);
+
+        Workout::create([
+            'title' => 'Single-Leg Deadlifts',
+            'type' => 'balance',
+            'duration' => 25,
+            'calories' => 130,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-12',
+            'notes' => 'Challenging balance and strength exercise.',
+        ]);
+
+        Workout::create([
+            'title' => 'Spin Class',
+            'type' => 'cardio',
+            'duration' => 50,
+            'calories' => 500,
+            'difficulty' => 'advanced',
+            'date' => '2025-12-13',
+            'notes' => 'High-energy cycling workout.',
+        ]);
+
+        Workout::create([
+            'title' => 'Bench Press',
+            'type' => 'strength',
+            'duration' => 40,
+            'calories' => 320,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-14',
+            'notes' => 'Focused on chest strength.',
+        ]);
+
+        Workout::create([
+            'title' => 'Downward Dog Stretch',
+            'type' => 'flexibility',
+            'duration' => 20,
+            'calories' => 70,
+            'difficulty' => 'beginner',
+            'date' => '2025-12-15',
+            'notes' => 'Great stretch for hamstrings and calves.',
+        ]);
+
+        Workout::create([
+            'title' => 'Bosu Ball Balance',
+            'type' => 'balance',
+            'duration' => 30,
+            'calories' => 150,
+            'difficulty' => 'intermediate',
+            'date' => '2025-12-16',
+            'notes' => 'Improved core stability and balance.',
+        ]);
+
+        Workout::create([
+            'title' => 'HIIT Cycling',
+            'type' => 'cardio',
+            'duration' => 25,
+            'calories' => 320,
+            'difficulty' => 'advanced',
+            'date' => '2025-12-17',
+            'notes' => 'Intense cycling intervals.',
+        ]);
     }
 }
