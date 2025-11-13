@@ -271,7 +271,7 @@ $advancedWorkouts = Workout::where('difficulty', 'advanced')
 
 ### Laravel Validation
 
-Comprehensive server-side validation before database operations, with form persistence using `old()` helper
+Comprehensive server-side validation before database operations, with form persistence using `old()` helper.
 Error messages are displayed inline using Blade's `@error` directive, and form inputs retain their values via the `old()` helper, ensuring a smooth user experience when validation fails.
 Documentation followed: [Validation](https://laravel.com/docs/11.x/validation)
 
