@@ -294,7 +294,7 @@ This workout tracker demonstrates core Laravel practices, including MVC structur
 
 The README clearly introduces the scenario and explains how the MVC design pattern is applied: models manage the data, views render the user interface, and controllers coordinate interactions between them. For instance, the Workout model uses mass assignment protection and attribute casting, while the controller leverages Route Model Binding to streamline CRUD operations. The Blade views employ reusable components, dynamic conditional logic, and secure output rendering.
 
-    - Elements of good practice were implemented throughout the application:
+Elements of good practice were implemented throughout the application:
 
     - Separation of concerns via MVC architecture.
 
