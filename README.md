@@ -1,7 +1,6 @@
-# Student name and ID
+# Workout Tracker Laravel App
+## Student name and ID 
 Ainhoa Itza Casero, U2571108
-
-## Workout Tracker Laravel App
 
 ## Scenario
 
