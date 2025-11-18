@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Workout;
+use App\Http\Requests\StoreWorkoutRequest;
+use App\Http\Requests\UpdateWorkoutRequest;
 
 
 /**
@@ -16,7 +18,7 @@ class WorkoutController extends Controller
     //Display a list of workouts, with optional search and pagination
     public function index(Request $request)
     {
-        
+
         $search = $request->input('search'); //get el search query and page from url
         $perPage = 6; //How many items per page
         $query = Workout::query();  //build the query
@@ -68,20 +70,9 @@ class WorkoutController extends Controller
     }
 
     //Store a newly created workout in storage
-    public function store(Request $request)
+    public function store(StoreWorkoutRequest $request)
     {
-        //Laravel validation (Not html)
-        $validated = $request->validate([
-            'title' => 'required|string|max:100',
-            'type' => 'required|in:cardio,strength,flexibility,balance',
-            'duration' => 'required|integer|min:1',
-            'calories' => 'nullable|integer|min:0',
-            'difficulty' => 'required|in:beginner,intermediate,advanced',
-            'date' => 'required|date',
-            'notes' => 'nullable|string',
-        ]);
-        
-        Workout::create($validated);
+        Workout::create($request->validated());
         return redirect()->route('workouts.index')
             ->with('success', 'Workout created successfully.');
     }
@@ -96,20 +87,10 @@ class WorkoutController extends Controller
         return view('workouts.edit', compact('workout'));
     }
 
-    public function update(Request $request, Workout $workout)
+    public function update(UpdateWorkoutRequest $request, Workout $workout)
     {
-        //Laravel validation (Not html)
-        $validated = $request->validate([
-            'title' => 'required|string|max:100',
-            'type' => 'required|in:cardio,strength,flexibility,balance',
-            'duration' => 'required|integer|min:1',
-            'calories' => 'nullable|integer|min:0',
-            'difficulty' => 'required|in:beginner,intermediate,advanced',
-            'date' => 'required|date',
-            'notes' => 'nullable|string',
-        ]);
 
-        $workout->update($validated);
+        $workout->update($request->validated());
 
         return redirect()->route('workouts.show', $workout->id)
             ->with('success', 'Workout updated successfully.');
@@ -118,7 +99,7 @@ class WorkoutController extends Controller
     /**Delete a workout*/
     public function destroy(Workout $workout)
     {
-       
+
         $workout->delete();
 
         return redirect()->route('workouts.index')

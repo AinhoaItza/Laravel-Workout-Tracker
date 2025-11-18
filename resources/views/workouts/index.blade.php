@@ -30,7 +30,7 @@
     </div>
 
     <div class="pagination-container">
-        {{ $workouts->links('pagination::bootstrap-4') }}
+        {{ $workouts->links('pagination.pagCustom') }}
     </div>
     @else
     <p>No workouts found matching your search criteria: "{{$search}}"</p>
@@ -93,7 +93,7 @@
     <!-- Simple Pagination - Only Numbers -->
     @if($beginnerWorkouts->hasPages() || $intermediateWorkouts->hasPages() || $advancedWorkouts->hasPages())
     <div class="simple-pagination">
-        {{ $beginnerWorkouts->links('pagination::bootstrap-4') }}
+        {{ $beginnerWorkouts->links('pagination.pagCustom') }}
     </div>
     @endif
     </div>

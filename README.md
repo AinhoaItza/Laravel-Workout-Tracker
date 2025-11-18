@@ -60,7 +60,6 @@ This view showcases Blade's power: it uses the `<x-layout>` **Blade Component** 
 Documentation followed: [Blade Templates](https://laravel.com/docs/11.x/blade)
 
 The `index.blade.php` view uses Blade templating with components and directives for dynamic rendering:
-
 ```blade
 <x-layout title="List the workouts">
 @if($search)
@@ -81,7 +80,7 @@ The `index.blade.php` view uses Blade templating with components and directives 
     </div>
 
     <div class="pagination-container">
-        {{ $workouts->links('pagination::bootstrap-4') }}
+        {{ $workouts->links('pagination.pagCustom') }}
     </div>
     @else
     <p>No workouts found matching your search criteria: "{{$search}}"</p>
@@ -104,8 +103,8 @@ Documentation followed: [Controllers](https://laravel.com/docs/11.x/controllers)
 
 ```php
 public function index(Request $request) /*Read with search & pagination*/
-public function store(Request $request) /*Create with validation*/
-public function update(Request $request, Workout $workout) /*Update*/
+public function store(StoreWorkoutRequest $request) /*Create with validation*/
+public function update(UpdateWorkoutRequest $request, Workout $workout) /*Update*/
 public function destroy(Workout $workout) /*Delete*/
 ```
 Also, the application uses Laravel's Route Model Binding to automatically inject `Workout` models into controller methods based on route parameters. This eliminates the need to manually retrieve records by ID, ensuring cleaner and more readable code.
@@ -163,7 +162,7 @@ class WorkoutSeeder extends Seeder
     {
         /*Using Eloquent model for automatic created_at and updated_at*/
         /*https://laravel.com/docs/11.x/eloquent#inserts. Inserting and Updating Models" → "Inserts"*/
-        Workout::create([
+         Workout::create([
             'title' => 'Morning Run',
             'type' => 'cardio',
             'duration' => 30,
@@ -182,11 +181,15 @@ class WorkoutSeeder extends Seeder
             'date' => '2025-10-02',
             'notes' => 'Increased weights on squats.'
         ]);
+
+        // Generate additional random workouts using factory
+        // Documentation: https://laravel.com/docs/11.x/eloquent-factories
+        Workout::factory()->count(50)->create();
     }
 }
 ```
 
-Seeders provide sample workouts to quickly populate the database for testing and marking purposes.
+Seeders provide sample workouts combining manual examples with factory-generated data for testing purposes.
 
 ### Laravel Core Components - Routes
 
@@ -268,6 +271,61 @@ $intermediateWorkouts = Workout::where('difficulty', 'intermediate')
 $advancedWorkouts = Workout::where('difficulty', 'advanced')
     ->paginate(4)->withQueryString();
 ```
+### Custom Pagination View
+
+To ensure the pagination styling matches the application's custom CSS and follows with the assignment requirements (no CSS frameworks), a custom pagination view was created in `resources/views/pagination/pagCustom.blade.php`.
+
+```blade
+@if ($paginator->hasPages())
+    <nav>  
+        <ul class="pagination">
+            @if ($paginator->onFirstPage())
+                <li class="page-item disabled">
+                    <span class="page-link">&lsaquo;</span>
+                </li>
+            @else
+                <li class="page-item">
+                    <a class="page-link" href="{{ $paginator->previousPageUrl() }}" rel="prev">&lsaquo;</a>
+                </li>
+            @endif
+            @foreach ($elements as $element)
+                @if (is_string($element))
+                    <li class="page-item disabled">
+                        <span class="page-link">{{ $element }}</span></li>
+                @endif
+
+                @if (is_array($element))
+                    @foreach ($element as $page => $url)
+                        @if ($page == $paginator->currentPage())
+                            <li class="page-item active"><span class="page-link">{{ $page }}</span></li>
+                        @else
+                            <li class="page-item"><a class="page-link" href="{{ $url }}">{{ $page }}</a></li>
+                        @endif
+                    @endforeach
+                @endif
+            @endforeach
+            @if ($paginator->hasMorePages())
+                <li class="page-item">
+                    <a class="page-link" href="{{ $paginator->nextPageUrl() }}" rel="next">&rsaquo;</a>
+                </li>
+            @else
+                <li class="page-item disabled">
+                    <span class="page-link">&rsaquo;</span>
+                </li>
+            @endif
+        </ul>
+    </nav>
+@endif
+```
+The pagination uses semantic HTML classes names that are styled entirely with custom CSS written from scratch (no Bootstrap or Tailwind framework dependencies). This approach provides full control over the pagination appearance while maintaining compatibility with Laravel's pagination methods like `hasPages()`, `currentPage()`, and `nextPageUrl()`.
+
+```blade
+{{ $workouts->links('pagination.pagCustom') }}
+```
+
+The pagination structure follows Laravel's official implementation found in the framework's source code:
+- [Laravel Pagination Component - GitHub](https://github.com/illuminate/pagination/blob/master/resources/views/bootstrap-4.blade.php)
+- [Laravel Pagination Documentation](https://laravel.com/docs/11.x/pagination#customizing-the-pagination-view)
 
 ### Laravel Validation
 
@@ -287,6 +345,65 @@ Documentation followed: [Validation](https://laravel.com/docs/11.x/validation)
         ]);
     Workout::create($validated); //Mass assignment with validated date
 ```
+
+### Form Request Classes
+
+To maintain cleaner and more organized code, validation logic was encapsulated in dedicated Form Request classes rather than directly in the controller. This separation of concerns follows Laravel best practices and improves code maintainability.
+
+Two Form Request classes were created to handle validation:
+```php
+class StoreWorkoutRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'title' => 'required|string|max:100',
+            'type' => 'required|in:cardio,strength,flexibility,balance',
+            // ... additional validation rules
+        ];
+    }
+}
+```
+
+These Form Requests are then type-hinted in the controller, automatically validating incoming data before the controller logic executes:
+```php
+public function store(StoreWorkoutRequest $request)
+{
+    Workout::create($request->validated());
+    return redirect()->route('workouts.index');
+}
+```
+
+This approach offers several advantages: the controller remains focused on business logic rather than validation details, validation rules become reusable across multiple methods, and testing becomes simpler as validation logic is isolated.
+
+Documentation followed: [Form Request Validation](https://laravel.com/docs/11.x/validation#form-request-validation)
+
+### Factories
+
+To efficiently populate the database with varied test data, a `WorkoutFactory` was implemented using Laravel's factory system. The factory uses Faker to generate realistic workout data:
+```php
+public function definition(): array
+{
+    return [
+        'title' => fake()->words(3, true),
+        'type' => fake()->randomElement(['cardio', 'strength', 'flexibility', 'balance']),
+        'duration' => fake()->numberBetween(10, 120),
+        'calories' => fake()->numberBetween(50, 1000),
+        'difficulty' => fake()->randomElement(['beginner', 'intermediate', 'advanced']),
+        'date' => fake()->dateTimeBetween('-1 year', 'now'),
+        'notes' => fake()->sentence(),
+    ];
+}
+```
+
+The seeder combines specific example workouts with factory-generated data, providing both predictable test cases and diverse pagination data.
+
+Documentation followed: [Eloquent Factories](https://laravel.com/docs/11.x/eloquent-factories)
 
 ## Conclusion
 

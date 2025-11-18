@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Workout extends Model
 {
+    use HasFactory;
+    
     /*attributes that are mass assignable - Laravel documentacion : https://laravel.com/docs/11.x/eloquent#mass-assignment */
     /*Required para Workout::create() & $workout->update() */
     protected $fillable = [
