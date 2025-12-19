@@ -8,27 +8,27 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Workout>
  * 
- * Documentation: https://laravel.com/docs/11.x/eloquent-factories#defining-model-factories
+ * Simple factory for generating workout test data
+ * Documentation: https://laravel.com/docs/11.x/eloquent-factories
  */
 class WorkoutFactory extends Factory
 {
     protected $model = Workout::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            'title' => fake()->words(3, true),
+            'title' => fake()->randomElement([
+                'Morning Run', 'Strength Training', 'Yoga Session', 'HIIT Workout',
+                'Evening Jog', 'Upper Body Day', 'Cycling Session', 'Swimming Laps',
+                'Leg Day', 'Stretching', 'Boxing Training', 'Core Workout'
+            ]),
             'type' => fake()->randomElement(['cardio', 'strength', 'flexibility', 'balance']),
-            'duration' => fake()->numberBetween(10, 120), // duration in minutes
-            'calories' => fake()->numberBetween(50, 1000),
+            'duration' => fake()->numberBetween(20, 90),
+            'calories' => fake()->numberBetween(150, 600),
             'difficulty' => fake()->randomElement(['beginner', 'intermediate', 'advanced']),
-            'date' => fake()->dateTimeBetween('-1 year', 'now'),
-            'notes' => fake()->paragraph(2, true),
+            'date' => fake()->dateTimeBetween('-30 days', 'now'),
+            'notes' => fake()->optional(0.7)->sentence(),
         ];
     }
 }

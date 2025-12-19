@@ -7,99 +7,133 @@ use App\Models\Workout;
 use App\Http\Requests\StoreWorkoutRequest;
 use App\Http\Requests\UpdateWorkoutRequest;
 
-
 /**
- * 1. compact():PHP function that converts variable names into an associative array to pass to a view.
- * 2. Route Model Binding: Laravel automatically injects the model based on the route parameter. if the model is not found, it returns a 404 error.
- * */
-
+ * WorkoutController - Demonstrates Fat Models, Skinny Controllers pattern
+ * Query filtering logic moved to Model scopes for reusability
+ * 
+ * @see https://laravel.com/docs/11.x/eloquent#query-scopes
+ */
 class WorkoutController extends Controller
 {
-    //Display a list of workouts, with optional search and pagination
-    public function index(Request $request)
-    {
+    /**
+     * Display workouts with optional search and pagination
+     * 
+     * Uses Model scopes: forUser(), difficulty(), search()
+     */
+  public function index(Request $request)
+{
+    $search = $request->input('search');
+    $perPage = 4; // 4 items per column
+    
+    if ($search) {
+        // WITH SEARCH: Paginate each difficulty separately (same as non-search)
+        $beginnerWorkouts = Workout::forUser(auth()->id())
+            ->search($search)
+            ->difficulty('beginner')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        $search = $request->input('search'); //get el search query and page from url
-        $perPage = 6; //How many items per page
-        $query = Workout::query();  //build the query
+        $intermediateWorkouts = Workout::forUser(auth()->id())
+            ->search($search)
+            ->difficulty('intermediate')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // If there's a search term, filter results with proper grouping to avoid conflicts with other queries
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'LIKE', "%{$search}%")
-                    ->orWhere('type', 'LIKE', "%{$search}%")
-                    ->orWhere('difficulty', 'LIKE', "%{$search}%");
-            });
-        }
+        $advancedWorkouts = Workout::forUser(auth()->id())
+            ->search($search)
+            ->difficulty('advanced')
+            ->paginate($perPage)
+            ->withQueryString();
+        
+        // Get total count for display
+        $totalCount = Workout::forUser(auth()->id())->search($search)->count();
+        $workouts = (object)['total' => $totalCount, 'count' => $beginnerWorkouts->count() + $intermediateWorkouts->count() + $advancedWorkouts->count()];
+        
+    } else {
+        // WITHOUT SEARCH: Same logic
+        $beginnerWorkouts = Workout::forUser(auth()->id())
+            ->difficulty('beginner')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // Get workouts with pagination (10 per page)
-        // Laravels pagination handles the page parameter automatically - from official documentation
-        $workouts = $query->paginate($perPage)->withQueryString();
+        $intermediateWorkouts = Workout::forUser(auth()->id())
+            ->difficulty('intermediate')
+            ->paginate($perPage)
+            ->withQueryString();
 
-        // Get workouts grouped by difficulty for columns
-        // Multiple paginator instances - from oficial documentation
-
-        $beginnerWorkouts = Workout::where('difficulty', 'beginner')
-            ->paginate(4)->withQueryString();
-
-        $intermediateWorkouts = Workout::where('difficulty', 'intermediate')
-            ->paginate(4)->withQueryString();
-
-        $advancedWorkouts = Workout::where('difficulty', 'advanced')
-            ->paginate(4)->withQueryString();
-
-        return view('workouts.index', [
-            'workouts' => $workouts,
-            'beginnerWorkouts' => $beginnerWorkouts,
-            'intermediateWorkouts' => $intermediateWorkouts,
-            'advancedWorkouts' => $advancedWorkouts,
-            'search' => $search
-        ]);
+        $advancedWorkouts = Workout::forUser(auth()->id())
+            ->difficulty('advanced')
+            ->paginate($perPage)
+            ->withQueryString();
+        
+        $workouts = (object)['total' => 0, 'count' => 0];
     }
 
-    //Show the form for creating a new workout
+    return view('workouts.index', [
+        'workouts' => $workouts,
+        'beginnerWorkouts' => $beginnerWorkouts,
+        'intermediateWorkouts' => $intermediateWorkouts,
+        'advancedWorkouts' => $advancedWorkouts,
+        'search' => $search
+    ]);
+}
+
     public function create()
     {
         return view('workouts.create');
     }
 
-    //About page
     public function about()
     {
         return view('workouts.about');
     }
 
-    //Store a newly created workout in storage
     public function store(StoreWorkoutRequest $request)
     {
-        Workout::create($request->validated());
+        auth()->user()->workouts()->create($request->validated());
+        
         return redirect()->route('workouts.index')
             ->with('success', 'Workout created successfully.');
     }
 
     public function show(Workout $workout)
     {
-        return view('workouts.show', compact('workout'));
+        if ($workout->user_id !== auth()->id()) {
+            abort(403, 'This workout does not belong to you.');
+        }
+
+        $exercises = $workout->exercises()->paginate(3);
+        
+        return view('workouts.show', compact('workout', 'exercises'));
     }
 
     public function edit(Workout $workout)
     {
+        if ($workout->user_id !== auth()->id()) {
+            abort(403, 'This workout does not belong to you.');
+        }
+        
         return view('workouts.edit', compact('workout'));
     }
 
     public function update(UpdateWorkoutRequest $request, Workout $workout)
     {
-
+        if ($workout->user_id !== auth()->id()) {
+            abort(403, 'This workout does not belong to you.');
+        }
+        
         $workout->update($request->validated());
 
         return redirect()->route('workouts.show', $workout->id)
             ->with('success', 'Workout updated successfully.');
     }
 
-    /**Delete a workout*/
     public function destroy(Workout $workout)
     {
-
+        if ($workout->user_id !== auth()->id()) {
+            abort(403, 'This workout does not belong to you.');
+        }
+        
         $workout->delete();
 
         return redirect()->route('workouts.index')
